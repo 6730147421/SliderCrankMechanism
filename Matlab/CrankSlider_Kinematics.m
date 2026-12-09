@@ -1,32 +1,32 @@
 %% ======================================================================
-% Crank-Slider Mechanism : Position / Velocity / Acceleration Analysis
-% Mechanics of Machinery (2103322) - run this file to get the P-V-A graphs,
-% the results table (CrankSlider_PVA_results.csv) and the animation.
-% Physical model : 3D Resin print
-% Link lengths measured center-to-center
-% ----------------------------------------------------------------------
-% Coordinate system
-%    - Origin = crank pivot O2 (shaft center, where the spline shaft sits)
+%  Crank-Slider Mechanism : Position / Velocity / Acceleration Analysis
+%  Mechanics of Machinery (2103322) - run this file to get the P-V-A graphs,
+%  the results table (CrankSlider_PVA_results.csv) and the animation.
+%  Physical model : 3D Resin print
+%  Link lengths measured center-to-center
+%  ----------------------------------------------------------------------
+%  Coordinate system
+%    - Origin  = crank pivot O2 (shaft center, where the spline shaft sits)
 %    - +X axis = direction from O2 toward the slider (along the rail, Frame2)
 %    - +Y axis = vertical, up
-%    - theta2 = crank angle measured from +X, CCW positive
-% ======================================================================
+%    - theta2  = crank angle measured from +X, CCW positive
+%  ======================================================================
 clear; clc; close all;
 
 %% Constants and Helper Functions
-R90 = [0 -1; 1 0];                        % 90-degree rotation matrix
-clip = @(x,lo,hi) max(lo, min(hi, x));    % Clipping function
+R90  = [0 -1; 1 0];                      % 90-degree rotation matrix
+clip = @(x,lo,hi) max(lo, min(hi, x));   % Clipping function
 
 %% Geometry (mm) - from the physical model
 r = 45;      % Crank radius          O2-A (white link)
-L = 90;      % Connecting rod length A-B (red link)
+L = 90;      % Connecting rod length A-B  (red link)
 e = 0;       % Offset of slider line from O2 (mm)
 S_design = 90;    % Design slider stroke (mm)
 
 O2 = [0; 0];      % Fixed pivot (crank shaft)
 
 % Sizes for drawing only (mm)
-blk_w = 35; blk_h = 35;      % outer size of the slider block
+blk_w = 35;  blk_h = 35;     % outer size of the slider block
 bar_hw = 1.2;                % half width of the crank bar
 
 %% Link colours (same as the prototype, the CAD model and the Simscape model)
@@ -36,18 +36,18 @@ col_rod    = [0.69 0.07 0.11];   % link 3 : connecting rod (red)
 col_slider = [0.78 0.33 0.42];   % link 4 : slider (rose pink)
 
 %% Input Motion (must match Simulation and Physical Model)
-RPM      = 30;       % Crank speed (rev/min)
-theta0 = 0;          % Starting crank angle (deg)
-alpha2 = 0;          % Crank angular acceleration (rad/s^2), 0 = constant RPM
-n        = 361;      % Number of steps per revolution
+RPM     = 30;     % Crank speed (rev/min)
+theta0  = 0;      % Starting crank angle (deg)
+alpha2  = 0;      % Crank angular acceleration (rad/s^2), 0 = constant RPM
+n       = 361;    % Number of steps per revolution
 % ---- Animation display settings (do NOT affect calculated values) ----
-anim_rev_time = 6;      % Seconds per revolution ON SCREEN (smaller = faster), e.g. 2 = real time at 30 RPM
-anim_fps        = 30; % Target frame rate (frames per second)
-panel_every     = 3;    % Update text panels every N frames (keeps motion smooth)
+anim_rev_time = 6;   % Seconds per revolution ON SCREEN (smaller = faster), e.g. 2 = real time at 30 RPM
+anim_fps      = 30;  % Target frame rate (frames per second)
+panel_every   = 3;   % Update text panels every N frames (keeps motion smooth)
 
 omega2 = RPM * 2*pi/60;                        % rad/s
 theta_sweep = deg2rad(theta0) + linspace(0, 2*pi, n);
-t_sweep = (theta_sweep - theta_sweep(1)) / omega2;    % time (s)
+t_sweep = (theta_sweep - theta_sweep(1)) / omega2;   % time (s)
 
 %% Check whether the mechanism can rotate fully (Grashof for slider-crank)
 if L < r + abs(e)
@@ -55,29 +55,29 @@ if L < r + abs(e)
 end
 
 % Preallocate arrays
-Apos = nan(2,n);    Bpos = nan(2,n);
-phi3 = nan(1,n);    w3 = nan(1,n);   a3 = nan(1,n);
-xB   = nan(1,n);    vB = nan(1,n);   aB = nan(1,n);
+Apos = nan(2,n);   Bpos = nan(2,n);
+phi3 = nan(1,n);   w3 = nan(1,n);   a3 = nan(1,n);
+xB   = nan(1,n);   vB = nan(1,n);   aB = nan(1,n);
 valid = false(1,n);
 
 %% Forward Kinematics Calculation (closed-form vector loop)
-% Vector loop : r*e^(i*theta2) + L*e^(i*phi3) = xB + i*e
+%  Vector loop :  r*e^(i*theta2) + L*e^(i*phi3) = xB + i*e
 for k = 1:n
     th = theta_sweep(k);
 
     % ---------- Position ----------
-    A = O2 + r*[cos(th); sin(th)];           % crank pin A
-    s3 = (e - r*sin(th)) / L;                % sin(phi3)
-    if abs(s3) > 1, continue; end            % physically impossible
+    A = O2 + r*[cos(th); sin(th)];          % crank pin A
+    s3 = (e - r*sin(th)) / L;               % sin(phi3)
+    if abs(s3) > 1, continue; end           % physically impossible
     s3 = clip(s3, -1, 1);
-    c3 = sqrt(1 - s3^2);                     % open configuration (cos > 0)
-    ph = atan2(s3, c3);                      % rod angle phi3
+    c3 = sqrt(1 - s3^2);                    % open configuration (cos > 0)
+    ph = atan2(s3, c3);                     % rod angle phi3
 
-    B = [r*cos(th) + L*c3; e];               % slider pin B
+    B = [r*cos(th) + L*c3; e];              % slider pin B
 
     % ---------- Velocity ----------
-    % Y: r*w2*cos(th) + L*w3*cos(ph) = 0
-    % X: vB = -r*w2*sin(th) - L*w3*sin(ph)
+    %  Y: r*w2*cos(th) + L*w3*cos(ph) = 0
+    %  X: vB = -r*w2*sin(th) - L*w3*sin(ph)
     w = -r*omega2*cos(th) / (L*c3);
     v = -r*omega2*sin(th) - L*w*s3;
 
@@ -99,10 +99,9 @@ end
 %% Summary in Command Window
 stroke = max(xB(valid)) - min(xB(valid));
 [vmax, iv] = max(abs(vB));   [amax, ia] = max(abs(aB));
-
 fprintf('=========== Crank-Slider Summary ===========\n');
 fprintf('r = %.1f mm, L = %.1f mm, e = %.1f mm, L/r = %.2f\n', r, L, e, L/r);
-fprintf('Speed        = %.1f RPM (omega2 = %.4f rad/s)\n', RPM, omega2);
+fprintf('Speed        = %.1f RPM  (omega2 = %.4f rad/s)\n', RPM, omega2);
 fprintf('Stroke (calc)= %.3f mm   (design = %.1f mm)\n', stroke, S_design);
 fprintf('xB range     = %.2f to %.2f mm\n', min(xB), max(xB));
 fprintf('|vB| max     = %.2f mm/s at theta2 = %.1f deg\n', vmax, mod(rad2deg(theta_sweep(iv)),360));
@@ -113,8 +112,8 @@ fprintf('============================================\n');
 % Numerical cross-check of velocity / acceleration (finite difference)
 vB_num = gradient(xB, t_sweep);
 aB_num = gradient(vB, t_sweep);
-fprintf('Check max|vB - d(xB)/dt| = %.3e mm/s\n',    max(abs(vB_num(3:end-2)-vB(3:end-2))));
-fprintf('Check max|aB - d(vB)/dt| = %.3e mm/s^2\n', max(abs(aB_num(3:end-2)-aB(3:end-2))));
+fprintf('Check max|vB - d(xB)/dt|  = %.3e mm/s\n',   max(abs(vB_num(3:end-2)-vB(3:end-2))));
+fprintf('Check max|aB - d(vB)/dt|  = %.3e mm/s^2\n', max(abs(aB_num(3:end-2)-aB(3:end-2))));
 
 %% Figure 1 : P-V-A graphs versus crank angle
 th_deg = mod(rad2deg(theta_sweep), 360);
@@ -127,7 +126,7 @@ ylabel('x_B (mm)'); title('Slider Position x_B vs Crank Angle','FontWeight','bol
 xlim([th_plot(1) th_plot(end)]);
 subplot(3,1,2);
 plot(th_plot, vB, 'r-', 'LineWidth', 2); grid on;
-ylabel('v_B (mm/s)'); title(sprintf('Slider Velocity v_B (%.0f RPM)',RPM),'FontWeight','bold');
+ylabel('v_B (mm/s)'); title(sprintf('Slider Velocity v_B  (%.0f RPM)',RPM),'FontWeight','bold');
 xlim([th_plot(1) th_plot(end)]);
 subplot(3,1,3);
 plot(th_plot, aB, 'Color',[0 0.6 0], 'LineWidth', 2); grid on;
@@ -139,7 +138,7 @@ print(gcf, 'CrankSlider_PVA.png', '-dpng', '-r200');   % save the graphs as an i
 % Export table (use the same values in Simulink / physical test)
 T = table(th_deg(:), t_sweep(:), xB(:), vB(:), aB(:), rad2deg(phi3(:)), w3(:), a3(:), ...
     'VariableNames', {'theta2_deg','time_s','xB_mm','vB_mm_s','aB_mm_s2', ...
-    'phi3_deg','omega3_rad_s','alpha3_rad_s2'});
+                      'phi3_deg','omega3_rad_s','alpha3_rad_s2'});
 writetable(T, 'CrankSlider_PVA_results.csv');
 
 %% Figure 2 : Setup Figure and UI Controls (animation)
@@ -192,12 +191,12 @@ scatter(O2(1), O2(2), 100, col_ground, 'filled', 'MarkerEdgeColor','k', ...
 text(O2(1)+3, O2(2)-5, 'O_2 (0,0)', 'FontSize',10, 'FontWeight','bold', 'Color','k');
 
 %% Initialize Dynamic Plot Elements
-h_crank = patch([nan nan nan nan],[nan nan nan nan], col_crank, ...
+h_crank  = patch([nan nan nan nan],[nan nan nan nan], col_crank, ...
     'EdgeColor','k', 'LineWidth',1.2, ...
     'DisplayName','Crank O_2-A (r)');
 h_rod    = plot([nan nan],[nan nan], '-', 'Color',col_rod, 'LineWidth',6, ...
     'DisplayName','Connecting rod A-B (L)');
-h_block = patch([nan nan nan nan],[nan nan nan nan], col_slider, ...
+h_block  = patch([nan nan nan nan],[nan nan nan nan], col_slider, ...
     'FaceAlpha',0.85, 'EdgeColor','k', 'LineWidth',1.5, 'DisplayName','Slider');
 h_path_A = plot(nan, nan, 'k-', 'LineWidth',2, 'DisplayName','Current path A');
 h_path_B = plot(nan, nan, '-', 'Color',col_slider, 'LineWidth',2, 'DisplayName','Current path B');
@@ -249,7 +248,7 @@ frame_dt = 1 / anim_fps;                         % time per frame (s)
 pos     = 0;                                     % continuous frame position
 frame   = 0;
 clk     = tic;
-t_next = toc(clk);
+t_next  = toc(clk);
 
 while ishandle(fig)
     % Check play/pause state
@@ -262,13 +261,13 @@ while ishandle(fig)
     end
 
     % Constant angle step every frame -> smooth rotation
-    kk = 1 + mod(round(pos), n-1);
+    kk  = 1 + mod(round(pos), n-1);
     pos = pos + step;
     frame = frame + 1;
     if ~valid(kk), continue; end
 
     % Previous step (for virtual work); step 1 wraps to the end of the revolution
-    kp = kk - 1; if kp < 1, kp = n - 1; end
+    kp = kk - 1;  if kp < 1, kp = n - 1; end
 
     % Get current joint positions
     A = Apos(:,kk);
@@ -277,54 +276,54 @@ while ishandle(fig)
     upd_panel = (mod(frame, panel_every) == 0);
 
     %% Virtual Work Analysis
-    % F_in * dS_A = F_out * dx_B     (no friction, massless links)
+    %  F_in * dS_A = F_out * dx_B   (no friction, massless links)
     dS_A = r * abs(theta_sweep(2) - theta_sweep(1));
     dx_B = Bpos(1,kk) - Bpos(1,kp);
     if abs(dx_B) > 1e-6
         F_out = F_in * abs(dS_A / dx_B);   F_ratio = F_out / F_in;
     else
-        F_out = Inf; F_ratio = Inf;       % dead center
+        F_out = Inf;  F_ratio = Inf;      % dead center
     end
     if upd_panel
-        set(ann_vwork, 'String', sprintf( ...
-            ['Virtual Work Analysis:\n' ...
-            '----------------------\n' ...
-            'dS_A   = %7.3f mm\n' ...
-            'dx_B   = %7.3f mm\n' ...
-            'F_in   = %7.2f N\n' ...
-            'F_out = %7.2f N'], ...
-            dS_A, dx_B, F_in, F_out));
+    set(ann_vwork, 'String', sprintf( ...
+        ['Virtual Work Analysis:\n' ...
+         '----------------------\n' ...
+         'dS_A   = %7.3f mm\n' ...
+         'dx_B   = %7.3f mm\n' ...
+         'F_in   = %7.2f N\n' ...
+         'F_out  = %7.2f N'], ...
+         dS_A, dx_B, F_in, F_out));
     end
 
     %% Update Mechanism Visualization
     nA = bar_hw * R90 * (A - O2) / r;            % half-width vector, normal to the crank
     Pc = [O2+nA, A+nA, A-nA, O2-nA];             % corners of the crank bar
     set(h_crank, 'XData', Pc(1,:), 'YData', Pc(2,:));
-    set(h_rod,   'XData', [A(1) B(1)], 'YData', [A(2) B(2)]);
+    set(h_rod,   'XData', [A(1) B(1)],  'YData', [A(2) B(2)]);
     set(h_block, 'XData', B(1) + blk_w/2*[-1 1 1 -1], ...
-        'YData', B(2) + blk_h/2*[-1 -1 1 1]);
+                 'YData', B(2) + blk_h/2*[-1 -1 1 1]);
     set(h_vel, 'XData', B(1), 'YData', B(2)+blk_h/2+5, ...
-        'UData', vB(kk)*v_scale, 'VData', 0);
+               'UData', vB(kk)*v_scale, 'VData', 0);
 
     %% Update information displays
     if upd_panel
-        if isfinite(F_ratio)
-            set(txt_ratio, 'String', sprintf('F_{out}/F_{in} = %.3f', F_ratio));
-        else
-            set(txt_ratio, 'String', 'F_{out}/F_{in} = \infty (dead center)');
-        end
-        set(ann_coords, 'String', sprintf( ...
-            ['Joint Coordinates:\n----------------------\n' ...
-            'theta2 = %6.1f deg\nX_A = %6.1f mm\nY_A = %6.1f mm\nX_B = %6.1f mm'], ...
-            th_deg(kk), A(1), A(2), B(1)));
-        set(ann_kin, 'String', sprintf( ...
-            ['Kinematics (%.0f RPM):\n----------------------\n' ...
-            't      = %7.3f s\n' ...
-            'phi3   = %7.2f deg\n' ...
-            'w3     = %7.3f rad/s\n' ...
-            'v_B    = %7.1f mm/s\n' ...
-            'a_B    = %7.1f mm/s2'], ...
-            RPM, t_sweep(kk), rad2deg(phi3(kk)), w3(kk), vB(kk), aB(kk)));
+    if isfinite(F_ratio)
+        set(txt_ratio, 'String', sprintf('F_{out}/F_{in} = %.3f', F_ratio));
+    else
+        set(txt_ratio, 'String', 'F_{out}/F_{in} = \infty (dead center)');
+    end
+    set(ann_coords, 'String', sprintf( ...
+        ['Joint Coordinates:\n----------------------\n' ...
+         'theta2 = %6.1f deg\nX_A = %6.1f mm\nY_A = %6.1f mm\nX_B = %6.1f mm'], ...
+         th_deg(kk), A(1), A(2), B(1)));
+    set(ann_kin, 'String', sprintf( ...
+        ['Kinematics (%.0f RPM):\n----------------------\n' ...
+         't      = %7.3f s\n' ...
+         'phi3   = %7.2f deg\n' ...
+         'w3     = %7.3f rad/s\n' ...
+         'v_B    = %7.1f mm/s\n' ...
+         'a_B    = %7.1f mm/s2'], ...
+         RPM, t_sweep(kk), rad2deg(phi3(kk)), w3(kk), vB(kk), aB(kk)));
     end
 
     %% Update path traces (restart every revolution)
@@ -341,7 +340,7 @@ while ishandle(fig)
     if wait_t > 0
         pause(wait_t);
     else
-        t_next = toc(clk);      % PC too slow: do not try to catch up (no jumps)
+        t_next = toc(clk);       % PC too slow: do not try to catch up (no jumps)
     end
 end
 
