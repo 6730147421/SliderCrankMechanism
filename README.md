@@ -228,9 +228,9 @@ Video: [`Clips/clips_slx.mp4`](Clips/clips_slx.mp4)
 
 ---
 
-## Hardware Design with Fusion 360
+## Hardware Design
 
-Designed in Fusion 360 and printed in resin at 300 % of the original CAD scale.
+The prototype is printed in resin at 300 % of the original CAD scale.
 
 - Print file: [`Hardware/SliderCrankMechanismAssymbly.3mf`](Hardware/SliderCrankMechanismAssymbly.3mf) (13 parts, saved with the link colours listed below)
 - Assembled 3D model: [`Hardware/SliderCrank_Assembly.stl`](Hardware/SliderCrank_Assembly.stl) (opens in the 3D viewer on GitHub; exported from the print file, units mm)
