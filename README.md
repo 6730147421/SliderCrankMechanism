@@ -55,7 +55,9 @@ All three models are built to the same geometry. The mathematical model and the 
 
 Mobility (Gruebler–Kutzbach), with n = 4 links, J₁ = 4 lower pairs, J₂ = 0 higher pairs:
 
-$$M = 3(n-1) - 2J_1 - J_2 = 3(4-1) - 2(4) - 0 = 1$$
+```math
+M = 3(n-1) - 2J_1 - J_2 = 3(4-1) - 2(4) - 0 = 1
+```
 
 One input, the crank angle θ₂, fixes the position of every link.
 
@@ -69,10 +71,10 @@ The slider reaches a limit when the crank and the connecting rod are collinear, 
 | --- | :---: | :---: |
 | Crank angle θ₂ | 0° | 180° |
 | Configuration | O₂–A–B in line | A–O₂–B in line (rod folded over crank) |
-| Slider position x_B | L + r = 135 mm | L − r = 45 mm |
+| Slider position x<sub>B</sub> | L + r = 135 mm | L − r = 45 mm |
 | Rod angle φ₃ | 0° | 0° |
-| Slider velocity v_B | 0 | 0 |
-| Slider acceleration a_B (30 RPM) | −rω₂²(1 + r/L) = −666.2 mm/s² | +rω₂²(1 − r/L) = +222.1 mm/s² |
+| Slider velocity v<sub>B</sub> | 0 | 0 |
+| Slider acceleration a<sub>B</sub> (30 RPM) | −rω₂²(1 + r/L) = −666.2 mm/s² | +rω₂²(1 − r/L) = +222.1 mm/s² |
 
 Results from the two limits:
 
@@ -87,7 +89,7 @@ Results from the two limits:
 ![Workspace](docs/img/workspace.png)
 
 - **Point A (crank pin):** a circle of radius r = 45 mm centred at O₂.
-- **Point B (slider pin):** a straight segment on the line y = 0 from x_B = 45 mm to x_B = 135 mm.
+- **Point B (slider pin):** a straight segment on the line y = 0 from x<sub>B</sub> = 45 mm to x<sub>B</sub> = 135 mm.
 - **Connecting rod:** sweeps the region between the circle and the segment. Its midpoint traces a closed coupler curve within 0 ≤ x ≤ 90 mm and −22.5 ≤ y ≤ 22.5 mm.
 - **Whole mechanism:** all joint centres stay inside a rectangle of (L + 2r) × 2r = 180 × 90 mm, from x = −45 mm to x = 135 mm and y = −45 mm to y = 45 mm, measured from O₂.
 
@@ -99,21 +101,31 @@ Results from the two limits:
 
 Origin at O₂, +X toward the slider, θ₂ measured counter-clockwise from +X. The vector loop is
 
-$$r e^{i\theta_2} + L e^{i\phi_3} = x_B + i e$$
+```math
+r e^{i\theta_2} + L e^{i\phi_3} = x_B + i e
+```
 
 **Position**
 
-$$\sin\phi_3 = \frac{e - r\sin\theta_2}{L}, \qquad x_B = r\cos\theta_2 + L\cos\phi_3$$
+```math
+\sin\phi_3 = \frac{e - r\sin\theta_2}{L}, \qquad x_B = r\cos\theta_2 + L\cos\phi_3
+```
 
 **Velocity**
 
-$$\omega_3 = -\frac{r\,\omega_2\cos\theta_2}{L\cos\phi_3}, \qquad v_B = -r\,\omega_2\sin\theta_2 - L\,\omega_3\sin\phi_3$$
+```math
+\omega_3 = -\frac{r \omega_2\cos\theta_2}{L\cos\phi_3}, \qquad v_B = -r \omega_2\sin\theta_2 - L \omega_3\sin\phi_3
+```
 
 **Acceleration**
 
-$$\alpha_3 = \frac{r\,\omega_2^2\sin\theta_2 - r\,\alpha_2\cos\theta_2 + L\,\omega_3^2\sin\phi_3}{L\cos\phi_3}$$
+```math
+\alpha_3 = \frac{r \omega_2^2\sin\theta_2 - r \alpha_2\cos\theta_2 + L \omega_3^2\sin\phi_3}{L\cos\phi_3}
+```
 
-$$a_B = -r\,\alpha_2\sin\theta_2 - r\,\omega_2^2\cos\theta_2 - L\,\alpha_3\sin\phi_3 - L\,\omega_3^2\cos\phi_3$$
+```math
+a_B = -r \alpha_2\sin\theta_2 - r \omega_2^2\cos\theta_2 - L \alpha_3\sin\phi_3 - L \omega_3^2\cos\phi_3
+```
 
 ### MATLAB Analysis of Position, Velocity and Acceleration
 
@@ -123,7 +135,7 @@ Script: [`Matlab/CrankSlider_Kinematics.m`](Matlab/CrankSlider_Kinematics.m). Ru
 
 Results at 30 RPM, θ₂(0) = 0° (MATLAB R2026b, 1° steps):
 
-| θ₂ | x_B (mm) | v_B (mm/s) | a_B (mm/s²) | φ₃ |
+| θ₂ | x<sub>B</sub> (mm) | v<sub>B</sub> (mm/s) | a<sub>B</sub> (mm/s²) | φ₃ |
 | ---: | ---: | ---: | ---: | ---: |
 | 0° | 135.00 | 0.00 | −666.20 | 0° |
 | 68° | 96.60 | −158.79 (maximum speed) | +4.28 | −27.62° |
@@ -132,9 +144,9 @@ Results at 30 RPM, θ₂(0) = 0° (MATLAB R2026b, 1° steps):
 | 270° | 77.94 | +141.37 | +256.42 | +30° |
 
 - Stroke = 90.00 mm, equal to 2r.
-- Maximum slider speed is 158.8 mm/s at θ₂ ≈ 68° and 292° (where a_B passes through zero), not at 90°, because the rod is of finite length (L/r = 2).
+- Maximum slider speed is 158.8 mm/s at θ₂ ≈ 68° and 292° (where a<sub>B</sub> passes through zero), not at 90°, because the rod is of finite length (L/r = 2).
 - Maximum acceleration magnitude is 666.2 mm/s² at the extended limit, three times the value at the retracted limit (222.1 mm/s²).
-- The analytical velocity and acceleration agree with numerical differentiation of x_B (largest difference 0.014 mm/s and 0.066 mm/s² with 1° steps).
+- The analytical velocity and acceleration agree with numerical differentiation of x<sub>B</sub> (largest difference 0.014 mm/s and 0.066 mm/s² with 1° steps).
 
 ![Slider position, velocity and acceleration over one crank revolution](Matlab/CrankSlider_PVA.png)
 
@@ -142,13 +154,15 @@ The graphs above are the output of the script. The full table for all 361 crank 
 
 ### Force Ratio from Virtual Work
 
-The animation also shows the force ratio between the slider and the crank pin. With no friction and massless links, the work put in at the crank pin equals the work taken out at the slider, F_in ds_A = F_out dx_B, so
+The animation also shows the force ratio between the slider and the crank pin. With no friction and massless links, the work put in at the crank pin equals the work taken out at the slider, F<sub>in</sub> ds<sub>A</sub> = F<sub>out</sub> dx<sub>B</sub>, so
 
-$$\frac{F_{out}}{F_{in}} = \left|\frac{ds_A}{dx_B}\right| = \frac{r\,\omega_2}{|v_B|}$$
+```math
+\frac{F_{\text{out}}}{F_{\text{in}}} = \left|\frac{ds_A}{dx_B}\right| = \frac{r \omega_2}{|v_B|}
+```
 
 - The ratio is lowest, 0.89, where the slider is fastest (θ₂ ≈ 68° and 292°).
 - It equals 1 at θ₂ = 90° and 270°, where the slider moves at the speed of the crank pin.
-- It grows without bound toward the two limit positions, where v_B goes to zero: a small force at the crank pin gives a large force at the slider over a very short travel (toggle effect).
+- It grows without bound toward the two limit positions, where v<sub>B</sub> goes to zero: a small force at the crank pin gives a large force at the slider over a very short travel (toggle effect).
 
 Video: [`Clips/clips_matlab.mp4`](Clips/clips_matlab.mp4)
 
@@ -161,7 +175,7 @@ Files in [`Matlab Multibody/`](Matlab%20Multibody):
 - [`build_SliderCrank_Simscape.m`](Matlab%20Multibody/build_SliderCrank_Simscape.m) builds the model from the STL parts and runs it.
 - [`Parts_300pct/`](Matlab%20Multibody/Parts_300pct) holds the 13 STL parts of the assembly (300 % scale, mm), the same geometry as the print file in `Hardware/`.
 - [`SliderCrank_results.csv`](Matlab%20Multibody/SliderCrank_results.csv) and [`SliderCrank_PVA.png`](Matlab%20Multibody/SliderCrank_PVA.png) are the output of the run reported below.
-- [`SliderCrank_Simscape.slx`](Matlab%20Multibody/SliderCrank_Simscape.slx) is a saved copy of the model.
+- [`SliderCrank_3Kelor_Simscape.slx`](Matlab%20Multibody/SliderCrank_3Kelor_Simscape.slx) is the model saved by the script. It refers to the STL parts by file name and adds `Parts_300pct` to the MATLAB path when it is opened, so it runs from a copy of this repository without being rebuilt.
 
 ![Simscape Multibody model in Multibody Explorer](docs/img/simscape_model_1.jpg)
 
@@ -198,7 +212,7 @@ With `Matlab Multibody` as the current folder, running `build_SliderCrank_Simsca
 | Quantity | Mathematical model | Simscape Multibody | Difference |
 | --- | ---: | ---: | --- |
 | Stroke | 90.000 mm | 90.000 mm | none |
-| Slider position range, x_B | 45.000 – 135.000 mm | 45.000 – 135.000 mm | at most 1.0 × 10⁻¹² mm at any logged point |
+| Slider position range, x<sub>B</sub> | 45.000 – 135.000 mm | 45.000 – 135.000 mm | at most 1.0 × 10⁻¹² mm at any logged point |
 | Maximum slider speed | 158.79 mm/s | 158.79 mm/s | below 0.000001 mm/s after start-up |
 | Maximum slider acceleration, steady rotation | 666.20 mm/s² | 666.19 mm/s² | at most 0.05 mm/s² after start-up (0.008 %) |
 | Maximum slider acceleration, including start-up | 666.20 mm/s² | 684.08 mm/s² | start-up transient, explained below |
@@ -216,7 +230,10 @@ Video: [`Clips/clips_slx.mp4`](Clips/clips_slx.mp4)
 
 ## Hardware Design with Fusion 360
 
-Designed in Fusion 360 and printed in resin at 300 % of the original CAD scale. Print file: [`Hardware/SliderCrankMechanismAssymbly.3mf`](Hardware/SliderCrankMechanismAssymbly.3mf)
+Designed in Fusion 360 and printed in resin at 300 % of the original CAD scale.
+
+- Print file: [`Hardware/SliderCrankMechanismAssymbly.3mf`](Hardware/SliderCrankMechanismAssymbly.3mf)
+- Assembled 3D model: [`Hardware/SliderCrank_Assembly.stl`](Hardware/SliderCrank_Assembly.stl) (opens in the 3D viewer on GitHub; exported from the print file, units mm)
 
 ![Dimensional drawing](docs/img/dimension_drawing.png)
 
@@ -257,7 +274,7 @@ Video: [`Clips/clips_real.mp4`](Clips/clips_real.mp4)
 | Folder | Contents |
 | --- | --- |
 | `Clips/` | Motion videos (`.mp4`) and GIFs of the MATLAB animation, the Simscape model and the prototype |
-| `Hardware/` | Printable assembly (`.3mf`) |
+| `Hardware/` | Printable assembly (`.3mf`) and assembled 3D model (`.stl`) |
 | `Matlab/` | Kinematic analysis and animation script, with its output graph and table |
 | `Matlab Multibody/` | Simscape Multibody build script, results of the run, saved model and STL parts (`Parts_300pct/`) |
 | `docs/` | Project report (PDF) and the figures used in this README (`docs/img/`) |
