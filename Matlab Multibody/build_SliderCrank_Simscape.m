@@ -40,6 +40,9 @@ if ~useSTL
         'วางไฟล์นี้ไว้ข้างโฟลเดอร์ Parts_300pct เพื่อให้เห็นชิ้นงานจริง']);
 else
     fprintf('Using STL parts from: %s\n', partsDir);
+    % The File Solid blocks store only the STL file names and Parts_300pct is put on the
+    % MATLAB path, so the saved .slx does not depend on the folder where it was built.
+    addpath(partsDir);
 end
 
 %% ---------------- Geometry / frame bookkeeping ----------------
@@ -162,6 +165,17 @@ safeSet(mdl, 'SimscapeLogName', 'simlog');
 safeSet(mdl, 'ReturnWorkspaceOutputs', 'on');
 safeSet(mdl, 'SimMechanicsOpenEditorOnUpdate', 'on');   % เปิด Mechanics Explorer อัตโนมัติ
 
+% When the saved model is opened later, it puts its Parts_300pct folder on the MATLAB path
+% itself, so the STL parts are found from any current folder and on any computer.
+if useSTL
+    if strcmpi(partsDir, fullfile(here, 'Parts_300pct'))
+        cb = sprintf('addpath(fullfile(fileparts(get_param(''%s'', ''FileName'')), ''Parts_300pct''));', mdl);
+    else
+        cb = sprintf('addpath(''%s'');', strrep(partsDir, '''', ''''''));
+    end
+    safeSet(mdl, 'PostLoadFcn', ['try, ' cb ' catch, end']);
+end
+
 % Check diagram (auto-fix if the joint's B / q ports come in the other order)
 try
     set_param(mdl, 'SimulationCommand', 'update');
@@ -242,7 +256,7 @@ plotResults(out, P, RPM, theta0_deg, here);
         for k = 1:size(parts, 1)
             y = 40 + 80*(k-1);
             h = addb('sm_lib/Body Elements/File Solid', [sub '/' parts{k,1}], [380 y 440 y+50]);
-            safeSet(h, 'ExtGeomFileName', fullfile(partsDir, [parts{k,1} '.stl']));
+            safeSet(h, 'ExtGeomFileName', [parts{k,1} '.stl']);   % file name only, found on the MATLAB path
             safeSet(h, 'UnitType', 'Custom');
             safeSet(h, 'ExtGeomFileUnits', 'mm');
             safeSet(h, 'InertiaType', 'CalculateFromGeometry');
