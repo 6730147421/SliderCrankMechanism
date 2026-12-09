@@ -232,10 +232,12 @@ Video: [`Clips/clips_slx.mp4`](Clips/clips_slx.mp4)
 
 Designed in Fusion 360 and printed in resin at 300 % of the original CAD scale.
 
-- Print file: [`Hardware/SliderCrankMechanismAssymbly.3mf`](Hardware/SliderCrankMechanismAssymbly.3mf)
+- Print file: [`Hardware/SliderCrankMechanismAssymbly.3mf`](Hardware/SliderCrankMechanismAssymbly.3mf) (13 parts, saved with the link colours listed below)
 - Assembled 3D model: [`Hardware/SliderCrank_Assembly.stl`](Hardware/SliderCrank_Assembly.stl) (opens in the 3D viewer on GitHub; exported from the print file, units mm)
 
 ![Dimensional drawing](docs/img/dimension_drawing.png)
+
+The drawing is in third-angle projection, and every value is measured on the STL parts of the assembly. The front elevation also marks the crank radius r, the rod length L, the line of stroke through O₂ (offset e = 0) and the slider at the two ends of its stroke.
 
 | Dimension | Value |
 | --- | ---: |
