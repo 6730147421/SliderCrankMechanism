@@ -212,14 +212,14 @@ With `Matlab Multibody` as the current folder, running `build_SliderCrank_Simsca
 | Quantity | Mathematical model | Simscape Multibody | Difference |
 | --- | ---: | ---: | --- |
 | Stroke | 90.000 mm | 90.000 mm | none |
-| Slider position range, x<sub>B</sub> | 45.000 – 135.000 mm | 45.000 – 135.000 mm | at most 1.0 × 10⁻¹² mm at any logged point |
+| Slider position range, x<sub>B</sub> | 45.000 – 135.000 mm | 45.000 – 135.000 mm | about 1 × 10⁻¹² mm at the worst logged point |
 | Maximum slider speed | 158.79 mm/s | 158.79 mm/s | below 0.000001 mm/s after start-up |
-| Maximum slider acceleration, steady rotation | 666.20 mm/s² | 666.19 mm/s² | at most 0.05 mm/s² after start-up (0.008 %) |
+| Maximum slider acceleration, steady rotation | 666.20 mm/s² | 666.19 mm/s² | about 0.05 mm/s² at most after start-up (0.008 %) |
 | Maximum slider acceleration, including start-up | 666.20 mm/s² | 684.08 mm/s² | start-up transient, explained below |
 
 "After start-up" means t > 0.02 s. The run logged 2694 points over 4 s.
 
-- **Position.** The slider position from Simscape equals the closed-form value to within 1 × 10⁻¹² mm at every logged point. The assembled STL parts and joints therefore reproduce r = 45 mm, L = 90 mm and zero offset, and the stroke is 2r = 90 mm.
+- **Position.** The slider position from Simscape equals the closed-form value to within about 1 × 10⁻¹² mm at every logged point. The assembled STL parts and joints therefore reproduce r = 45 mm, L = 90 mm and zero offset, and the stroke is 2r = 90 mm.
 - **Velocity and acceleration.** After the first 0.02 s the Simscape curves lie on the analytical curves. The peak speed of 158.79 mm/s and the peak acceleration of 666.2 mm/s² at the extended limit are the same in both models.
 - **Start-up.** The two models differ only in the first 0.02 s. The mathematical model assumes that the crank already turns at 30 RPM at t = 0, while the Simscape mechanism starts from rest: the input filter lets the crank reach 96 % of full speed after 5 ms and 99.9 % after 10 ms. In that interval the slider velocity differs by up to 0.17 mm/s and the slider acceleration rises from zero to a peak of 684 mm/s², about 3 % above the steady value. This is the vertical line at t = 0 in the acceleration graph. Afterwards the crank follows the ideal ramp with a constant lag of 0.36° (2 ms).
 - **Mass and gravity.** The multibody model includes the mass and inertia of the printed parts and gravity. Because the crank motion is prescribed and the mechanism has one degree of freedom, they do not change the motion; they only change the torque that the crank joint has to supply. This is why the kinematic results of the two models coincide.
